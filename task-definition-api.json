@@ -9,7 +9,7 @@
   "containerDefinitions": [
     {
       "name": "the-swagger-api",
-      "image": "559050236729.dkr.ecr.ap-south-1.amazonaws.com/the-swagger-api:latest",
+      "image": "559050236729.dkr.ecr.us-east-1.amazonaws.com/the-swagger-api:latest",
       "essential": true,
       "portMappings": [
         {
@@ -25,26 +25,26 @@
       "secrets": [
         {
           "name": "DATABASE_URL",
-          "valueFrom": "arn:aws:secretsmanager:ap-south-1:559050236729:secret:the-swagger/database-url-XXXXXX"
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:559050236729:secret:the-swagger/database-url-XXXXXX"
         },
         {
           "name": "JWT_SECRET",
-          "valueFrom": "arn:aws:secretsmanager:ap-south-1:559050236729:secret:the-swagger/jwt-secret-XXXXXX"
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:559050236729:secret:the-swagger/jwt-secret-XXXXXX"
         },
         {
           "name": "COOKIE_SECRET",
-          "valueFrom": "arn:aws:secretsmanager:ap-south-1:559050236729:secret:the-swagger/cookie-secret-XXXXXX"
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:559050236729:secret:the-swagger/cookie-secret-XXXXXX"
         },
         {
           "name": "CORS_ORIGIN",
-          "valueFrom": "arn:aws:secretsmanager:ap-south-1:559050236729:secret:the-swagger/cors-origin-XXXXXX"
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:559050236729:secret:the-swagger/cors-origin-XXXXXX"
         }
       ],
       "logConfiguration": {
         "logDriver": "awslogs",
         "options": {
           "awslogs-group": "/ecs/the-swagger-api",
-          "awslogs-region": "ap-south-1",
+          "awslogs-region": "us-east-1",
           "awslogs-stream-prefix": "ecs"
         }
       },
