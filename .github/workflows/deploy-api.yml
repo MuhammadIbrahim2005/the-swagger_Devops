@@ -18,7 +18,7 @@ env:
 
 jobs:
   deploy:
-    name: Build & Deploy API
+    name: Build & Deploy API on AWS
     runs-on: ubuntu-latest
     environment: production
 
