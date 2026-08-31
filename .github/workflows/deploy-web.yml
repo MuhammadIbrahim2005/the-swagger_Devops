@@ -16,7 +16,7 @@ env:
   CONTAINER_NAME: the-swagger-web
 jobs:
   deploy:
-    name: Build & Deploy Web
+    name: Build & Deploy Swagger Web
     runs-on: ubuntu-latest
     environment: production
     steps:
