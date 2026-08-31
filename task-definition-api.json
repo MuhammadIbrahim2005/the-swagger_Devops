@@ -25,7 +25,7 @@
       "secrets": [
         {
           "name": "DATABASE_URL",
-          "valueFrom": "arn:aws:secretsmanager:us-east-1:559050236729:secret:the-swagger/database-url-XXXXXX"
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:559050236729:secret:the-swagger/pg-database-url-XXXXXX"
         },
         {
           "name": "JWT_SECRET",
