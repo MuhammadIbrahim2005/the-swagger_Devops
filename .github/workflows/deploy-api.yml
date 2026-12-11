@@ -1,81 +1,50 @@
-name: Deploy Swagger API to ECS
-
-on:
-  push:
-    branches: [main]
-    paths:
-      - 'apps/api/**'
-      - 'libs/shared/**'
-      - 'Dockerfile.api'
-      - 'docker-entrypoint.sh'
-      - '.github/workflows/deploy-api.yml'
-  workflow_dispatch:
-
-env:
-  AWS_REGION: ap-southeast-2
-  ECR_REPOSITORY: the-swagger-api
-  ECS_CLUSTER: the-swagger-cluster
-  ECS_SERVICE: the-swagger-api-service
-  TASK_DEFINITION_FAMILY: the-swagger-api
-  CONTAINER_NAME: the-swagger-api
-
-jobs:
-  deploy:
-    name: Build & Deploy API on AWS
-    runs-on: ubuntu-latest
-    environment: production
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Login to Amazon ECR
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
-
-      - name: Build, tag, and push API image to ECR
-        id: build-image
-        env:
-          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-        run: |
-          IMAGE=$ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}
-          docker build -f Dockerfile.api -t $IMAGE .
-          docker push $IMAGE
-          echo "image=$IMAGE" >> $GITHUB_OUTPUT
-
-      - name: Download current ECS task definition
-        run: |
-          aws ecs describe-task-definition \
-            --task-definition ${{ env.TASK_DEFINITION_FAMILY }} \
-            --region ${{ env.AWS_REGION }} \
-            --query taskDefinition \
-            > task-definition-api-current.json
-
-      - name: Update ECS task definition with new image
-        id: task-def
-        uses: aws-actions/amazon-ecs-render-task-definition@v1
-        with:
-          task-definition: task-definition-api-current.json
-          container-name: ${{ env.CONTAINER_NAME }}
-          image: ${{ steps.build-image.outputs.image }}
-
-      - name: Deploy to ECS
-        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
-        with:
-          task-definition: ${{ steps.task-def.outputs.task-definition }}
-          service: ${{ env.ECS_SERVICE }}
-          cluster: ${{ env.ECS_CLUSTER }}
-          wait-for-service-stability: true
-
-      - name: Deployment summary
-        run: |
-          echo "Image: ${{ steps.build-image.outputs.image }}"
-          echo "Cluster: ${{ env.ECS_CLUSTER }}"
-          echo "Service: ${{ env.ECS_SERVICE }}"
+{
+  "family": "the-swagger-api",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::021852183873:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::021852183873:role/ecsTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "the-swagger-api",
+      "image": "021852183873.dkr.ecr.ap-southeast-2.amazonaws.com/the-swagger-api:YOUR_IMAGE_TAG",
+      "essential": true,
+      "portMappings": [
+        { "containerPort": 4200, "hostPort": 4200, "protocol": "tcp" }
+      ],
+      "environment": [
+        { "name": "NODE_ENV", "value": "production" },
+        { "name": "PORT", "value": "4200" },
+        { "name": "JWT_EXPIRES_IN", "value": "7d" }
+      ],
+      "secrets": [
+        {
+          "name": "DATABASE_URL",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:021852183873:secret:the-swagger/database-url-XXXXXX"
+        },
+        {
+          "name": "JWT_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:021852183873:secret:the-swagger/jwt-secret-XXXXXX"
+        },
+        {
+          "name": "COOKIE_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:021852183873:secret:the-swagger/cookie-secret-XXXXXX"
+        },
+        {
+          "name": "CORS_ORIGIN",
+          "valueFrom": "arn:aws:secretsmanager:ap-southeast-2:021852183873:secret:the-swagger/cors-origin-XXXXXX"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/the-swagger-api",
+          "awslogs-region": "ap-southeast-2",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
