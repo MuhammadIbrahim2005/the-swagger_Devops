@@ -4,45 +4,28 @@
   "requiresCompatibilities": ["FARGATE"],
   "cpu": "256",
   "memory": "512",
-  "executionRoleArn": "arn:aws:iam::559050236729:role/ecsTaskExecutionRole",
-  "taskRoleArn": "arn:aws:iam::559050236729:role/ecsTaskRole",
+  "executionRoleArn": "arn:aws:iam::021852183873:role/ecsTaskExecutionRole",
   "containerDefinitions": [
     {
       "name": "the-swagger-web",
-      "image": "559050236729.dkr.ecr.us-east-1.amazonaws.com/the-swagger-web:latest",
+      "image": "021852183873.dkr.ecr.ap-southeast-2.amazonaws.com/the-swagger-web:latest",
       "essential": true,
       "portMappings": [
-        {
-          "containerPort": 4000,
-          "protocol": "tcp"
-        }
+        { "containerPort": 4000, "protocol": "tcp" }
       ],
       "environment": [
         { "name": "NODE_ENV", "value": "production" },
         { "name": "PORT", "value": "4000" },
         { "name": "HOSTNAME", "value": "0.0.0.0" },
-        {
-          "name": "NEXT_PUBLIC_API_URL",
-          "value": "http://YOUR_ALB_DNS/api/v1"
-        }
+        { "name": "API_BASE_URL", "value": "http://newloadbalancerr-1316206945.ap-southeast-2.elb.amazonaws.com" }
       ],
       "logConfiguration": {
         "logDriver": "awslogs",
         "options": {
           "awslogs-group": "/ecs/the-swagger-web",
-          "awslogs-region": "us-east-1",
+          "awslogs-region": "ap-southeast-2",
           "awslogs-stream-prefix": "ecs"
         }
-      },
-      "healthCheck": {
-        "command": [
-          "CMD-SHELL",
-          "wget -qO- http://localhost:4000 || exit 1"
-        ],
-        "interval": 30,
-        "timeout": 5,
-        "retries": 3,
-        "startPeriod": 60
       }
     }
   ]
