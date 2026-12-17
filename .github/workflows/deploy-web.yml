@@ -15,7 +15,6 @@ env:
   ECR_REPOSITORY: the-swagger-web
   ECS_CLUSTER: the-swagger-cluster
   ECS_SERVICE: the-swagger-web-service
-  TASK_DEFINITION_FAMILY: the-swagger-web
   CONTAINER_NAME: the-swagger-web
 
 jobs:
@@ -50,9 +49,23 @@ jobs:
 
       - name: Download current ECS task definition
         run: |
+          TD=$(aws ecs describe-services \
+            --cluster "$ECS_CLUSTER" \
+            --services "$ECS_SERVICE" \
+            --query 'services[0].taskDefinition' \
+            --output text) || TD=None
+
+          if [ "$TD" = "None" ]; then
+            echo "Service $ECS_SERVICE not found in $ECS_CLUSTER. What exists:"
+            aws ecs list-clusters
+            aws ecs list-services --cluster "$ECS_CLUSTER" || true
+            aws ecs list-task-definition-families --status ACTIVE
+            exit 1
+          fi
+
+          echo "Using task definition: $TD"
           aws ecs describe-task-definition \
-            --task-definition ${{ env.TASK_DEFINITION_FAMILY }} \
-            --region ${{ env.AWS_REGION }} \
+            --task-definition "$TD" \
             --query taskDefinition \
             > task-definition-web-current.json
 
