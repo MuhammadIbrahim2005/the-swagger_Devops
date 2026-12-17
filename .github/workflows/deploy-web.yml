@@ -7,6 +7,11 @@ on:
       - 'apps/web/**'
       - 'libs/shared/**'
       - 'Dockerfile.web'
+      - 'task-definition-web.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'tsconfig.base.json'
+      - 'tsconfig.json'
       - '.github/workflows/deploy-web.yml'
   workflow_dispatch:
 
@@ -15,7 +20,7 @@ env:
   ECR_REPOSITORY: the-swagger-web
   ECS_CLUSTER: the-swagger-cluster
   ECS_SERVICE: the-swagger-web-service-84ex8tcc
-  TASK_DEFINITION_FAMILY: the-swagger-web
+  TASK_DEFINITION_FILE: task-definition-web.json
   CONTAINER_NAME: the-swagger-web
 
 jobs:
@@ -48,18 +53,11 @@ jobs:
           docker push $IMAGE
           echo "image=$IMAGE" >> $GITHUB_OUTPUT
 
-      - name: Download current ECS task definition
-        run: |
-          aws ecs describe-task-definition \
-            --task-definition ${{ env.TASK_DEFINITION_FAMILY }} \
-            --query taskDefinition \
-            > task-definition-web-current.json
-
-      - name: Update ECS task definition with new image
+      - name: Render task definition from repo file with new image
         id: task-def
         uses: aws-actions/amazon-ecs-render-task-definition@v1
         with:
-          task-definition: task-definition-web-current.json
+          task-definition: ${{ env.TASK_DEFINITION_FILE }}
           container-name: ${{ env.CONTAINER_NAME }}
           image: ${{ steps.build-image.outputs.image }}
 
@@ -70,6 +68,7 @@ jobs:
           service: ${{ env.ECS_SERVICE }}
           cluster: ${{ env.ECS_CLUSTER }}
           wait-for-service-stability: true
+          wait-for-minutes: 10
 
       - name: Deployment summary
         run: |
