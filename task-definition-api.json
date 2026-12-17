@@ -4,18 +4,14 @@
   "requiresCompatibilities": ["FARGATE"],
   "cpu": "512",
   "memory": "1024",
-  "executionRoleArn": "arn:aws:iam::559050236729:role/ecsTaskExecutionRole",
-  "taskRoleArn": "arn:aws:iam::559050236729:role/ecsTaskRole",
+  "executionRoleArn": "arn:aws:iam::021852183873:role/ecsTaskExecutionRole",
   "containerDefinitions": [
     {
       "name": "the-swagger-api",
-      "image": "559050236729.dkr.ecr.us-east-1.amazonaws.com/the-swagger-api:latest",
+      "image": "021852183873.dkr.ecr.ap-southeast-2.amazonaws.com/the-swagger-api:latest",
       "essential": true,
       "portMappings": [
-        {
-          "containerPort": 4200,
-          "protocol": "tcp"
-        }
+        { "name": "api", "containerPort": 4200, "protocol": "tcp", "appProtocol": "http" }
       ],
       "environment": [
         { "name": "NODE_ENV", "value": "production" },
@@ -23,40 +19,16 @@
         { "name": "JWT_EXPIRES_IN", "value": "7d" }
       ],
       "secrets": [
-        {
-          "name": "DATABASE_URL",
-          "valueFrom": "arn:aws:secretsmanager:us-east-1:559050236729:secret:the-swagger/pg-database-url-XXXXXX"
-        },
-        {
-          "name": "JWT_SECRET",
-          "valueFrom": "arn:aws:secretsmanager:us-east-1:559050236729:secret:the-swagger/jwt-secret-XXXXXX"
-        },
-        {
-          "name": "COOKIE_SECRET",
-          "valueFrom": "arn:aws:secretsmanager:us-east-1:559050236729:secret:the-swagger/cookie-secret-XXXXXX"
-        },
-        {
-          "name": "CORS_ORIGIN",
-          "valueFrom": "arn:aws:secretsmanager:us-east-1:559050236729:secret:the-swagger/cors-origin-XXXXXX"
-        }
+        { "name": "DATABASE_URL", "valueFrom": "PASTE_REAL_SECRET_ARN" },
+        { "name": "JWT_SECRET", "valueFrom": "PASTE_REAL_SECRET_ARN" }
       ],
       "logConfiguration": {
         "logDriver": "awslogs",
         "options": {
           "awslogs-group": "/ecs/the-swagger-api",
-          "awslogs-region": "us-east-1",
+          "awslogs-region": "ap-southeast-2",
           "awslogs-stream-prefix": "ecs"
         }
-      },
-      "healthCheck": {
-        "command": [
-          "CMD-SHELL",
-          "wget -qO- http://localhost:4200/api/v1/health || exit 1"
-        ],
-        "interval": 30,
-        "timeout": 5,
-        "retries": 3,
-        "startPeriod": 60
       }
     }
   ]
